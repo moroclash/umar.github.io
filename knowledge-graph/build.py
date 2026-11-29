@@ -273,6 +273,40 @@ gtag('config', '{GA_ID}');
 """
 
 
+# Mobile: turn the fixed 280px sidebar into a slide-in drawer toggled by a button.
+MOBILE_CSS = """
+  #sidebar-toggle { display: none; }
+  @media (max-width: 768px) {
+    body { height: 100dvh; }
+    #sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: min(85vw, 320px); z-index: 20;
+               transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 16px rgba(0,0,0,0.35);
+               padding-top: 56px; }
+    body.sidebar-open #sidebar { transform: translateX(0); }
+    #sidebar-toggle { display: block; position: fixed; top: 12px; right: 12px; z-index: 30;
+                      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+                      border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  }
+"""
+
+MOBILE_HTML = """<button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
+<script>
+(function () {
+  var btn = document.getElementById('sidebar-toggle');
+  function setOpen(open) {
+    document.body.classList.toggle('sidebar-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Close' : 'Menu';
+  }
+  btn.addEventListener('click', function () { setOpen(!document.body.classList.contains('sidebar-open')); });
+  // On mobile, show node details when a node is tapped.
+  if (typeof network !== 'undefined') {
+    network.on('selectNode', function () { if (window.innerWidth <= 768) setOpen(true); });
+  }
+})();
+</script>
+"""
+
+
 def main() -> None:
     G = build_from_json(extraction(), root=RAW, directed=False)
     communities = cluster(G)
@@ -298,6 +332,8 @@ def main() -> None:
     html = out.read_text(encoding="utf-8")
     html = re.sub(r"<title>.*?</title>", f"<title>{PAGE_TITLE}</title>", html, count=1)
     html = html.replace('<meta charset="UTF-8">', '<meta charset="UTF-8">\n' + GA_SNIPPET, 1)
+    html = html.replace("</style>", MOBILE_CSS + "</style>", 1)
+    html = html.replace("</body>", MOBILE_HTML + "</body>", 1)
     out.write_text(html, encoding="utf-8")
     print(f"Graph: {G.number_of_nodes()} nodes, {G.number_of_edges()} edges, "
           f"{len(communities)} communities -> {out}")

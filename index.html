@@ -68,6 +68,18 @@ gtag('config', 'G-7PLB156WJK');
   #theme-wrap button { flex: 1; background: var(--bg); color: var(--text-2); border: 1px solid var(--input-border); border-radius: 4px; padding: 3px 0; font-size: 11px; cursor: pointer; }
   #theme-wrap button:hover { color: var(--text); }
   #theme-wrap button[aria-pressed="true"] { background: #4E79A7; border-color: #4E79A7; color: #fff; }
+
+  #sidebar-toggle { display: none; }
+  @media (max-width: 768px) {
+    body { height: 100dvh; }
+    #sidebar { position: fixed; top: 0; right: 0; bottom: 0; width: min(85vw, 320px); z-index: 20;
+               transform: translateX(100%); transition: transform 0.25s ease; box-shadow: -4px 0 16px rgba(0,0,0,0.35);
+               padding-top: 56px; }
+    body.sidebar-open #sidebar { transform: translateX(0); }
+    #sidebar-toggle { display: block; position: fixed; top: 12px; right: 12px; z-index: 30;
+                      background: var(--panel); color: var(--text); border: 1px solid var(--border);
+                      border-radius: 8px; padding: 8px 12px; font-size: 14px; cursor: pointer; }
+  }
 </style>
 <script id="graphify-theme-init">
 // Apply the saved theme before first paint (#3894). No saved choice keeps the
@@ -483,6 +495,22 @@ network.on('afterDrawing', function(ctx) {
         ctx.restore();
     });
 });
+</script>
+<button id="sidebar-toggle" type="button" aria-controls="sidebar" aria-expanded="false">Menu</button>
+<script>
+(function () {
+  var btn = document.getElementById('sidebar-toggle');
+  function setOpen(open) {
+    document.body.classList.toggle('sidebar-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.textContent = open ? 'Close' : 'Menu';
+  }
+  btn.addEventListener('click', function () { setOpen(!document.body.classList.contains('sidebar-open')); });
+  // On mobile, show node details when a node is tapped.
+  if (typeof network !== 'undefined') {
+    network.on('selectNode', function () { if (window.innerWidth <= 768) setOpen(true); });
+  }
+})();
 </script>
 </body>
 </html>
