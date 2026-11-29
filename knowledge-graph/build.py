@@ -260,8 +260,23 @@ def extraction() -> dict:
             "input_tokens": 0, "output_tokens": 0, "coverage": coverage}
 
 
+SITE_URL = "https://moroclash.github.io/umar.github.io/"
+DESCRIPTION = "Interactive knowledge graph of AI, Data Science and Generative AI concepts, built with graphify."
+
+# Open Graph / Twitter tags drive link previews (WhatsApp, LinkedIn, X).
+# og-image.jpg is a 1200x630 snapshot of the graph; regenerate it if the graph changes a lot.
 GA_SNIPPET = f"""<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Interactive knowledge graph of AI, Data Science and Generative AI concepts, built with graphify.">
+<meta name="description" content="{DESCRIPTION}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{SITE_URL}">
+<meta property="og:title" content="{PAGE_TITLE}">
+<meta property="og:description" content="{DESCRIPTION}">
+<meta property="og:image" content="{SITE_URL}knowledge-graph/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{SITE_URL}knowledge-graph/og-image.jpg">
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>
 <script>
